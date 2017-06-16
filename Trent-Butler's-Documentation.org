@@ -46,29 +46,70 @@ Vector3 MoveAround()
 |void MainMenu()| Changes the scene to the 'main menu' scene|
 |void QuitGame()| Closes the application|
 |void NextRound()| Increments various member variables, Gathers all 'enemies' and deletes them, reset the player and payload to original spawning point, instantiates an healthpack| 
-|void Awake()| Initializes the player with an scriptable object instance|
-|void Start()| Initializes the player's member variables|
-|void Update()| Invokes 'CheckIfAlive()' every frame|
-|void FixedUpdate()| Checks for user input, updates the player position and rotation|
+|void Populate()| Initializes various enemies with respect to an timer|
+|List<GameObject> Gather()| Finds all 'enemy' gameobjects and returns them in a list|
+|bool GameLoop()| Checks for user input, invokes 'NextRound()' when an timer reaches three minutes|
+|void UpdateEnemies()| Iterates over an list, removes an object if that object is null|
+|string _roundTime()| Returns an string representation of the current game time|
+|void UpdateUI()| Updates the user interface with the current games information|
+|void Start()| Initializes the 'game manager' object's member variables|
+|void Update()| Checks if the game needs to go to the next round, end, or if a scene change is needed|
 *** Code Example:
 #+BEGIN_EXAMPLE 
-Vector3 MoveAround()
+private void PauseGame()
     {
-        //LEFT JOYSTICK CONTROLL
-        var h = Input.GetAxis("HorizontalLeftJoy");
-        var v = Input.GetAxis("VerticalLeftJoy");
+        //player
+        //enemies
+        //payload
+        //payload pushers
+        //timer??
+        Time.timeScale = 0;
+        _isPaused = true;
 
-        //WSAD CONTROLL
-        //var h = Input.GetAxis("Horizontal");
-        //var v = Input.GetAxis("Vertical");
+        _buttonpanel.SetActive(true);
 
-        //_animator.SetFloat("WalkMovement", Mathf.Abs(h));
-        //_animator.SetFloat("WalkMovement", Mathf.Abs(v));
+        var _player = GameObject.FindGameObjectWithTag("Player");
+        var _payload = GameObject.FindGameObjectWithTag("Payload");
+        var _enemybullets = GameObject.FindGameObjectsWithTag("JunkBullet");
+        var _playerbullets = GameObject.FindGameObjectsWithTag("PlayerBullet");
 
-        _animator.SetFloat("WalkMovement", Mathf.Abs(h) + Mathf.Abs(v));
+        var enemies = Gather();        
+        var enemyBullets = _enemybullets.ToList<GameObject>();
+        var playerBullets = _playerbullets.ToList<GameObject>();
 
-        Vector3 _direction = new Vector3(h, 0, v);
+        enemies.ForEach(enemy => { enemy.GetComponent<Rigidbody>().isKinematic = true; });
+        enemyBullets.ForEach(bullet => { bullet.GetComponent<Rigidbody>().isKinematic = true; });
+        playerBullets.ForEach(bullet => { bullet.GetComponent<Rigidbody>().isKinematic = true; });
 
-        return _direction.normalized;
-    } 
+        _player.GetComponent<Rigidbody>().isKinematic = true;
+        _payload.GetComponent<Rigidbody>().isKinematic = true;
+    }
 #+END_EXAMPLE
+private void PauseGame()
+    {
+        //player
+        //enemies
+        //payload
+        //payload pushers
+        //timer??
+        Time.timeScale = 0;
+        _isPaused = true;
+
+        _buttonpanel.SetActive(true);
+
+        var _player = GameObject.FindGameObjectWithTag("Player");
+        var _payload = GameObject.FindGameObjectWithTag("Payload");
+        var _enemybullets = GameObject.FindGameObjectsWithTag("JunkBullet");
+        var _playerbullets = GameObject.FindGameObjectsWithTag("PlayerBullet");
+
+        var enemies = Gather();        
+        var enemyBullets = _enemybullets.ToList<GameObject>();
+        var playerBullets = _playerbullets.ToList<GameObject>();
+
+        enemies.ForEach(enemy => { enemy.GetComponent<Rigidbody>().isKinematic = true; });
+        enemyBullets.ForEach(bullet => { bullet.GetComponent<Rigidbody>().isKinematic = true; });
+        playerBullets.ForEach(bullet => { bullet.GetComponent<Rigidbody>().isKinematic = true; });
+
+        _player.GetComponent<Rigidbody>().isKinematic = true;
+        _payload.GetComponent<Rigidbody>().isKinematic = true;
+    }
