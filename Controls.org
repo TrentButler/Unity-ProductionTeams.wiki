@@ -2,5 +2,5 @@
 |B|~>|Back
 |Right Trigger|~>|Fire Weapon
 |Start|~>|Pause Game
-|Left Joystick|~>|Character movement
-|Right Joystick|~>|Character aiming
+|Left Joystick|~>|Character Movement
+|Right Joystick|~>|Character Aiming
