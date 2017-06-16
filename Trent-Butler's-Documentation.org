@@ -1,0 +1,74 @@
+** This documentation will briefly cover the following behaviors and give a few code examples:
+
+|~| PlayerBehaviour
+|~| GameManager
+|~| HealthPackBehaviour
+|~| PayloadPusherBehaviour
+|~| TowerBehaviour
+|~| PayloadBehaviour
+
+*** PlayerBehaviour
+|Vector3 LookAround()| Returns a Vector3 direction to manipulate the player's rotation|
+|Vector3 MoveAround()| Returns a Vector3 direction to manipulate the player's position|
+|void Death()| Changes the scene to the 'game over' scene after the player has died|
+|bool CheckIfAlive| Returns true if the player's health is less than zero, if not it returns false|
+|void ShotFire()| Instantiates a gameobject then adds an calculated force to its velocity| 
+|void Awake()| Initializes the player with an scriptable object instance|
+|void Start()| Initializes the player's member variables|
+|void Update()| Invokes 'CheckIfAlive()' every frame|
+|void FixedUpdate()| Checks for user input, updates the player position and rotation|
+*** Code Example:
+#+BEGIN_EXAMPLE 
+Vector3 MoveAround()
+    {
+        //LEFT JOYSTICK CONTROLL
+        var h = Input.GetAxis("HorizontalLeftJoy");
+        var v = Input.GetAxis("VerticalLeftJoy");
+
+        //WSAD CONTROLL
+        //var h = Input.GetAxis("Horizontal");
+        //var v = Input.GetAxis("Vertical");
+
+        //_animator.SetFloat("WalkMovement", Mathf.Abs(h));
+        //_animator.SetFloat("WalkMovement", Mathf.Abs(v));
+
+        _animator.SetFloat("WalkMovement", Mathf.Abs(h) + Mathf.Abs(v));
+
+        Vector3 _direction = new Vector3(h, 0, v);
+
+        return _direction.normalized;
+    } 
+#+END_EXAMPLE
+
+*** GameManager
+|void PauseGame()| Gathers all moving gameobjects and locks their movement |
+|void ResumeGame()| Gathers all moving gameobjects and unlocks their movement|
+|void MainMenu()| Changes the scene to the 'main menu' scene|
+|void QuitGame()| Closes the application|
+|void NextRound()| Increments various member variables, Gathers all 'enemies' and deletes them, reset the player and payload to original spawning point, instantiates an healthpack| 
+|void Awake()| Initializes the player with an scriptable object instance|
+|void Start()| Initializes the player's member variables|
+|void Update()| Invokes 'CheckIfAlive()' every frame|
+|void FixedUpdate()| Checks for user input, updates the player position and rotation|
+*** Code Example:
+#+BEGIN_EXAMPLE 
+Vector3 MoveAround()
+    {
+        //LEFT JOYSTICK CONTROLL
+        var h = Input.GetAxis("HorizontalLeftJoy");
+        var v = Input.GetAxis("VerticalLeftJoy");
+
+        //WSAD CONTROLL
+        //var h = Input.GetAxis("Horizontal");
+        //var v = Input.GetAxis("Vertical");
+
+        //_animator.SetFloat("WalkMovement", Mathf.Abs(h));
+        //_animator.SetFloat("WalkMovement", Mathf.Abs(v));
+
+        _animator.SetFloat("WalkMovement", Mathf.Abs(h) + Mathf.Abs(v));
+
+        Vector3 _direction = new Vector3(h, 0, v);
+
+        return _direction.normalized;
+    } 
+#+END_EXAMPLE
