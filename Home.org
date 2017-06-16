@@ -4,5 +4,5 @@
 |Programmers| Christopher Walle, Trent Butler
 
 *** If you would like to contribute to this project please do the following:
-|~>|Fork a copy of this repository
-|~>|Create a pull request with details of changes made
++ Fork a copy of this repository
++ Create a pull request with details of changes made
