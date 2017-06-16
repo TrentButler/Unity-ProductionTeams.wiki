@@ -1,44 +1,13 @@
 ** This documentation will briefly cover the following behaviors and give a few code examples:
 
-|~| PlayerBehaviour
+
 |~| GameManager
 |~| HealthPackBehaviour
-|~| PayloadPusherBehaviour
-|~| TowerBehaviour
 |~| PayloadBehaviour
+|~| PayloadPusherBehaviour
+|~| PlayerBehaviour
+|~| TowerBehaviour
 
-*** PlayerBehaviour
-|Vector3 LookAround()| Returns a Vector3 direction to manipulate the player's rotation|
-|Vector3 MoveAround()| Returns a Vector3 direction to manipulate the player's position|
-|void Death()| Changes the scene to the 'game over' scene after the player has died|
-|bool CheckIfAlive| Returns true if the player's health is less than zero, if not it returns false|
-|void ShotFire()| Instantiates a gameobject then adds an calculated force to its velocity| 
-|void Awake()| Initializes the player with an scriptable object instance|
-|void Start()| Initializes the player's member variables|
-|void Update()| Invokes 'CheckIfAlive()' every frame|
-|void FixedUpdate()| Checks for user input, updates the player position and rotation|
-*** Code Example:
-#+BEGIN_EXAMPLE 
-Vector3 MoveAround()
-    {
-        //LEFT JOYSTICK CONTROLL
-        var h = Input.GetAxis("HorizontalLeftJoy");
-        var v = Input.GetAxis("VerticalLeftJoy");
-
-        //WSAD CONTROLL
-        //var h = Input.GetAxis("Horizontal");
-        //var v = Input.GetAxis("Vertical");
-
-        //_animator.SetFloat("WalkMovement", Mathf.Abs(h));
-        //_animator.SetFloat("WalkMovement", Mathf.Abs(v));
-
-        _animator.SetFloat("WalkMovement", Mathf.Abs(h) + Mathf.Abs(v));
-
-        Vector3 _direction = new Vector3(h, 0, v);
-
-        return _direction.normalized;
-    } 
-#+END_EXAMPLE
 
 *** GameManager
 |void PauseGame()| Gathers all moving gameobjects and locks their movement |
@@ -58,11 +27,6 @@ Vector3 MoveAround()
 #+BEGIN_EXAMPLE 
 private void PauseGame()
     {
-        //player
-        //enemies
-        //payload
-        //payload pushers
-        //timer??
         Time.timeScale = 0;
         _isPaused = true;
 
@@ -84,4 +48,115 @@ private void PauseGame()
         _player.GetComponent<Rigidbody>().isKinematic = true;
         _payload.GetComponent<Rigidbody>().isKinematic = true;
     }
+#+END_EXAMPLE
+
+*** HealthPackBehaviour
+|void OnTriggerEnter(Collider other)| Checks the tag of 'other', if the tag is "Player" increment the player's health by a specified value, then invoke the 'Destroy()' method on the attached gameobject|
+*** Code Example:
+#+BEGIN_EXAMPLE 
+private void OnTriggerEnter(Collider other)
+    {
+        if(other.tag == "Player")
+        {
+            if(RestoreValue <= 0.0f)
+            {
+                RestoreValue = 25.0f;
+            }
+            other.GetComponent<PlayerBehaviour>()._player.Health += RestoreValue;
+            Destroy(gameObject);
+        }
+    }
+#+END_EXAMPLE
+
+*** PayloadBehaviour
+|void Start()| Initializes various member variables, invokes the attached NavMeshAgent's method 'SetDestination()' with a specified target|
+|void FixedUpdate()| Updates the attached NavMeshAgent's target every frame, assigns NavMeshAgent's member variable 'acceleration' with the member variable 'PusherEffort'|
+|void OnTriggerEnter(Collider other)| Checks the tag of 'other', if the tag is "PayloadPusher" increment the member variable 'PusherEffort' by a specified value, if the tag is "Tower" changes the scene to the game over scene, if the tag is "Player" the attached gameobject's position is assigned its original position|
+|void OnTriggerExit(Collider other)| Checks the tag of 'other', if the tag is "PayloadPusher" decrement the member variable 'PusherEffort' by a specified value|
+*** Code Example:
+#+BEGIN_EXAMPLE 
+private void OnTriggerEnter(Collider other)
+    {
+        if (other.tag == "PayloadPusher")
+        {
+            PusherEffort += other.GetComponent<PayloadPusherBehaviour>().Pusher.Damage;
+        }
+
+        if (other.tag == "Tower")
+        {
+            SceneManager.LoadScene("4.gameover");
+        }
+
+        if(other.tag == "Player")
+        {
+            transform.position = PayloadSpawn.position;
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.tag == "PayloadPusher")
+        {
+            PusherEffort -= other.GetComponent<PayloadPusherBehaviour>().Pusher.Damage;
+        }
+    }
+#+END_EXAMPLE
+
+*** PayloadPusherBehaviour
+|bool Push()| Returns true if 'remainingDistance' is less than 'stoppingDistance', if not return false|
+|void Dead()| Invokes the 'Destroy()' method on the attached gameobject|
+|void Start()| Initializes various member variables, invokes the 'SetDestination()' method on a specified target|
+|void Update()| Invokes the 'Dead()' method if the member variable 'Pusher.Health' is less than zero|
+|void FixedUpdate()|Updates the attached NavMeshAgent's target every frame|
+*** Code Example:
+#+BEGIN_EXAMPLE 
+private void FixedUpdate()
+    {
+        _target = GameObject.FindGameObjectWithTag("Payload").GetComponent<PayloadBehaviour>().PusherTarget;
+        _pusher.destination = _target.position;       
+        _pusherAni.SetBool("Alive", Pusher.Alive);
+        _pusherAni.SetBool("Pushing", _pushing);
+    }
+#+END_EXAMPLE
+
+*** PlayerBehaviour
+|Vector3 LookAround()| Returns a Vector3 direction to manipulate the player's rotation|
+|Vector3 MoveAround()| Returns a Vector3 direction to manipulate the player's position|
+|void Death()| Changes the scene to the 'game over' scene after the player has died|
+|bool CheckIfAlive| Returns true if the player's health is less than zero, if not it returns false|
+|void ShotFire()| Instantiates a gameobject then adds an calculated force to its velocity| 
+|void Awake()| Initializes the player with an 'Player' ScriptableObject instance|
+|void Start()| Initializes the player's member variables|
+|void Update()| Invokes 'CheckIfAlive()' every frame|
+|void FixedUpdate()| Checks for user input, updates the player position and rotation|
+*** Code Example:
+#+BEGIN_EXAMPLE 
+Vector3 MoveAround()
+    {
+        //LEFT JOYSTICK CONTROLL
+        var h = Input.GetAxis("HorizontalLeftJoy");
+        var v = Input.GetAxis("VerticalLeftJoy");
+
+        //WSAD CONTROLL
+        //var h = Input.GetAxis("Horizontal");
+        //var v = Input.GetAxis("Vertical");
+
+        _animator.SetFloat("WalkMovement", Mathf.Abs(h) + Mathf.Abs(v));
+
+        Vector3 _direction = new Vector3(h, 0, v);
+
+        return _direction.normalized;
+    } 
+#+END_EXAMPLE
+
+*** TowerBehaviour
+|void Awake()| Initializes the tower with an instance of an 'Tower' ScriptableObject |
+|void Start()| Initializes various member variables|
+|void Update()| Invokes the onTowerHealthChange's method 'Invoke()' with member variable '_tower.Health' as an parameter|
+*** Code Example:
+#+BEGIN_EXAMPLE 
+void Update () 
+        {
+            onTowerHealthChange.Invoke(_tower.Health);
+	}
 #+END_EXAMPLE
