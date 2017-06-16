@@ -1,0 +1,6 @@
+|A|~>|Select
+|B|~>|Back
+|Right Trigger|~>|Fire Weapon
+|Start|~>|Pause(In-Game)
+|Left Joystick|~>|Character movement
+|Right Joystick|~>|Character aiming
