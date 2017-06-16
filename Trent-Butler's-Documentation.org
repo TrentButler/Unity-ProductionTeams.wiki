@@ -85,31 +85,3 @@ private void PauseGame()
         _payload.GetComponent<Rigidbody>().isKinematic = true;
     }
 #+END_EXAMPLE
-private void PauseGame()
-    {
-        //player
-        //enemies
-        //payload
-        //payload pushers
-        //timer??
-        Time.timeScale = 0;
-        _isPaused = true;
-
-        _buttonpanel.SetActive(true);
-
-        var _player = GameObject.FindGameObjectWithTag("Player");
-        var _payload = GameObject.FindGameObjectWithTag("Payload");
-        var _enemybullets = GameObject.FindGameObjectsWithTag("JunkBullet");
-        var _playerbullets = GameObject.FindGameObjectsWithTag("PlayerBullet");
-
-        var enemies = Gather();        
-        var enemyBullets = _enemybullets.ToList<GameObject>();
-        var playerBullets = _playerbullets.ToList<GameObject>();
-
-        enemies.ForEach(enemy => { enemy.GetComponent<Rigidbody>().isKinematic = true; });
-        enemyBullets.ForEach(bullet => { bullet.GetComponent<Rigidbody>().isKinematic = true; });
-        playerBullets.ForEach(bullet => { bullet.GetComponent<Rigidbody>().isKinematic = true; });
-
-        _player.GetComponent<Rigidbody>().isKinematic = true;
-        _payload.GetComponent<Rigidbody>().isKinematic = true;
-    }
